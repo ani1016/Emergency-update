@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fake Update — macOS & Windows</title>
+    <style>
+      :root {
+        --blue: #0b64c0;
+        --mac-bg: #f2f2f2;
+        --mac-accent: #007aff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .screen {
+        display: none;
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .screen.active {
+        display: flex;
+      }
+
+      /* Landing */
+      .card {
+        width: min(760px, 92vw);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(6px);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+      p {
+        margin: 0 0 16px;
+        opacity: 0.9;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      label {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        outline: none;
+      }
+      .btn {
+        appearance: none;
+        border: none;
+        border-radius: 14px;
+        padding: 14px 18px;
+        background: #fff;
+        color: var(--blue);
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+      .btn.ghost {
+        background: transparent;
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+
+      /* Windows */
+      .win {
+        background: var(--blue);
+        color: #fff;
+      }
+      .win h2 {
+        font-size: 22px;
+        margin: 0 0 12px;
+      }
+      .win .percent {
+        font-size: 28px;
+      }
+      .win .sub {
+        opacity: 0.9;
+        margin-top: 10px;
+      }
+      .dots {
+        margin-top: 30px;
+        width: 80px;
+        height: 80px;
+        position: relative;
+      }
+      .dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        margin: -4px;
+        border-radius: 50%;
+        background: #fff;
+        transform-origin: 40px 0;
+        animation: spin 1.15s linear infinite;
+      }
+      .dot:nth-child(2) {
+        transform-origin: 32px 0;
+        opacity: 0.8;
+        animation-duration: 1.3s;
+      }
+      .dot:nth-child(3) {
+        transform-origin: 24px 0;
+        opacity: 0.6;
+        animation-duration: 1.45s;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* macOS */
+      .mac {
+        background: var(--mac-bg);
+        color: #000;
+      }
+      .apple {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 30px;
+        background: url("https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg")
+          center/contain no-repeat;
+      }
+      .bar {
+        width: 320px;
+        height: 12px;
+        background: #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      .fill {
+        height: 100%;
+        width: 0;
+        background: var(--mac-accent);
+        transition: width 0.15s linear;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Landing -->
+    <section id="landing" class="screen active">
+      <div class="card">
+        <h1>Create a Fake Update 💻</h1>
+        <p>
+          Select system, target percent and duration. Then press <b>Start</b>.
+        </p>
+
+        <div class="grid">
+          <div>
+            <label for="os">System</label>
+            <select id="os">
+              <option value="win">Windows</option>
+              <option value="mac">macOS</option>
+            </select>
+          </div>
+          <div>
+            <label for="duration">Duration (seconds)</label>
+            <input id="duration" type="number" value="60" />
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 12px">
+          <div>
+            <label for="startFrom">Start from (%)</label>
+            <input id="startFrom" type="number" value="0" />
+          </div>
+          <div>
+            <label for="target">Target percent</label>
+            <input id="target" type="number" value="100" />
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="start" class="btn">Start (fullscreen)</button>
+          <button id="test" class="btn ghost">Test (no fullscreen)</button>
+        </div>
+
+        <p style="font-size: 12px; opacity: 0.8; margin-top: 12px">
+          Tips: press <b>F</b> to toggle fullscreen, <b>Esc</b> to exit.
+        </p>
+      </div>
+    </section>
+
+    <!-- Windows -->
+    <section id="win" class="screen win">
+      <h2 id="winMsg">Working on updates</h2>
+      <div class="percent" id="winPercent">0%</div>
+      <div class="sub">Don't turn off your computer</div>
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </section>
+
+    <!-- macOS -->
+    <section id="mac" class="screen mac">
+      <div class="apple"></div>
+      <div class="bar"><div id="macFill" class="fill"></div></div>
+      <div id="macPercent" style="margin-top: 16px">0%</div>
+    </section>
+
+    <script>
+      (function () {
+        const $ = (s) => document.querySelector(s);
+        let os = "win",
+          startFrom = 0,
+          target = 100,
+          durationMs = 60000,
+          raf;
+
+        const winMsgs = [
+          "Working on updates",
+          "Configuring settings",
+          "Getting Windows ready",
+        ];
+        function makeCountMsg(label, maxA, maxB) {
+          const a = 1 + Math.floor(Math.random() * maxA);
+          const b = a + Math.floor(Math.random() * maxB) + 5;
+          return `${label} ${a} of ${b}`;
+        }
+        function buildWinMessages() {
+          return [
+            winMsgs[0],
+            makeCountMsg("Installing update", 15, 35),
+            makeCountMsg("Installing security update", 10, 25),
+            winMsgs[1],
+            winMsgs[2],
+          ];
+        }
+
+        function readInputs() {
+          os = $("#os").value;
+          startFrom = parseInt($("#startFrom").value || 0);
+          target = parseInt($("#target").value || 100);
+          durationMs = parseInt($("#duration").value || 60) * 1000;
+        }
+        async function fullscreen() {
+          try {
+            if (!document.fullscreenElement)
+              await document.documentElement.requestFullscreen();
+          } catch (e) {}
+        }
+        function exitFS() {
+          if (document.fullscreenElement) document.exitFullscreen();
+        }
+        function show(id) {
+          ["landing", "win", "mac"].forEach((x) =>
+            $("#" + x).classList.remove("active")
+          );
+          $("#" + id).classList.add("active");
+        }
+
+        function update(p) {
+          if (os === "mac") {
+            $("#macFill").style.width = (320 * p) / 100 + "px";
+            $("#macPercent").textContent = p + "%";
+          } else $("#winPercent").textContent = p + "%";
+        }
+
+        function animate() {
+          cancelAnimationFrame(raf);
+          const start = performance.now();
+          function frame(now) {
+            const t = Math.min(1, (now - start) / durationMs);
+            const val = Math.round(startFrom + (target - startFrom) * t);
+            update(val);
+            if (val < target) raf = requestAnimationFrame(frame);
+          }
+          raf = requestAnimationFrame(frame);
+        }
+
+        let msgTimer = null;
+        function startWinMsgs() {
+          clearInterval(msgTimer);
+          const msgs = buildWinMessages();
+          let i = 0;
+          $("#winMsg").textContent = msgs[0];
+          msgTimer = setInterval(() => {
+            i = (i + 1) % msgs.length;
+            $("#winMsg").textContent = msgs[i];
+          }, 5000);
+        }
+
+        $("#start").onclick = () => {
+          readInputs();
+          fullscreen();
+          show(os);
+          if (os === "win") startWinMsgs();
+          animate();
+        };
+        $("#test").onclick = () => {
+          readInputs();
+          show(os);
+          if (os === "win") startWinMsgs();
+          animate();
+        };
+        window.onkeydown = (e) => {
+          if (e.key === "Escape") {
+            cancelAnimationFrame(raf);
+            show("landing");
+            exitFS();
+            clearInterval(msgTimer);
+          }
+          if (e.key.toLowerCase() === "f") {
+            if (document.fullscreenElement) exitFS();
+            else fullscreen();
+          }
+        };
+      })();
+    </script>
+  </body>
+</html>
